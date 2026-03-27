@@ -40,7 +40,7 @@ img { width: 200px; margin: 20px; transition: 0.3s; }
 <body>
 
 <div class="container">
-    <h1>Mau gak main sama aku? 😊</h1>
+    <h1 id="question-text">Mau gak main sama aku? 😊</h1>
     <img id="cat-gif" src="https://media.tenor.com/EBV7OT7ACfwAAAAj/u-u-qua-qua-u-quaa.gif">
     <div class="buttons">
         <button id="yes-btn" onclick="handleYesClick()">Mau 😆</button>
@@ -60,6 +60,11 @@ img { width: 200px; margin: 20px; transition: 0.3s; }
 <button id="music-toggle" onclick="toggleMusic()" title="Toggle music">🔊</button>
 
 <script>
+// ======= GANTI NAMA DI SINI =======
+const name = "Ka Sibil"; 
+document.getElementById('question-text').textContent = `${name}, mau gak main sama aku? 😊`;
+// ================================
+
 const gifStages = [
     "https://media.tenor.com/EBV7OT7ACfwAAAAj/u-u-qua-qua-u-quaa.gif",
     "https://media1.tenor.com/m/uDugCXK4vI4AAAAd/chiikawa-hachiware.gif",
@@ -74,7 +79,7 @@ const gifStages = [
 const noMessages = [
     "Enggak","Yakin? 🤔","Ayolah... 🥺","Kalau kamu nolak aku sedih...",
     "Aku bakal sedih banget 😢","Please??? 💔","Jangan gitu dong...",
-    "Kesempatan terakhir! 😭","Gak bakal bisa klik aku 😜"
+    "Kesempatan terakhir! 😭"
 ];
 
 const teaseMessages = [
@@ -108,23 +113,32 @@ function handleYesClick(){
         showToast(teaseMessages[Math.min(teasedCount, teaseMessages.length-1)]);
         teasedCount++; return;
     }
-    alert("Yayyy 😆 kita jadi main bareng!! 💖");
+    alert(`Yayyy 😆 kita jadi main bareng!! 💖`);
 }
 
 function handleNoClick(){
     startMusicOnce();
     popSound.play();
     noClickCount++;
-    noBtn.textContent = noMessages[Math.min(noClickCount,noMessages.length-1)];
+
+    if(noClickCount >= 4){
+        noBtn.textContent = "Gak bakal bisa klik aku 😜"; // langsung teks terakhir
+    } else {
+        noBtn.textContent = noMessages[Math.min(noClickCount,noMessages.length-1)];
+    }
+
     const size=parseFloat(window.getComputedStyle(yesBtn).fontSize);
     yesBtn.style.fontSize=(size*1.3)+"px";
     yesBtn.style.padding=`${20+noClickCount*5}px ${40+noClickCount*8}px`;
+
     if(noClickCount>=2){
         const noSize=parseFloat(window.getComputedStyle(noBtn).fontSize);
         noBtn.style.fontSize=Math.max(noSize*0.85,10)+"px";
     }
+
     const gifIndex=Math.min(noClickCount,gifStages.length-1);
     catGif.src=gifStages[gifIndex];
+
     if(noClickCount>=4 && !runawayEnabled){
         enableRunaway();
         runawayEnabled=true;
@@ -154,8 +168,16 @@ function showToast(msg){
 }
 
 function toggleMusic(){
-    if(musicPlaying){ music.pause(); musicPlaying=false; document.getElementById('music-toggle').textContent='🔇'; }
-    else { music.play(); musicPlaying=true; document.getElementById('music-toggle').textContent='🔊'; }
+    if(musicPlaying){ 
+        music.pause(); 
+        musicPlaying=false; 
+        document.getElementById('music-toggle').textContent='🔇'; 
+    }
+    else { 
+        music.play(); 
+        musicPlaying=true; 
+        document.getElementById('music-toggle').textContent='🔊'; 
+    }
 }
 
 function showConfetti(){
